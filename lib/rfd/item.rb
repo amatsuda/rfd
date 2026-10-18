@@ -215,13 +215,14 @@ module Rfd
     # Returns the preview type symbol for the preview server
     #
     # Order matters here:
-    # - video? must come before heic? because MOV/MP4 files share the same
-    #   "ftyp" magic bytes at offset 4 that heic? checks for
+    # - video? and audio? must come before heic? because MOV/MP4/M4A files
+    #   share the same "ftyp" magic bytes at offset 4 that heic? checks for
     # - heic? must come before image? because HEIC conversion is slow and
     #   needs async handling, while other image formats can be displayed directly
     def preview_type
       return :directory if directory?
       return :video if video?
+      return :audio if audio?
       return :heic if heic?
       return :image if image?
       return :pdf if pdf?

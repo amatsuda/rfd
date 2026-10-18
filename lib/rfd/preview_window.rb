@@ -40,6 +40,8 @@ module Rfd
 
       if item.video?
         render_video(item)
+      elsif item.audio?
+        render_audio(item)
       elsif item.heic?
         render_heic(item)
       elsif item.directory?
@@ -80,6 +82,23 @@ module Rfd
       else
         @window.setpos(@window.maxy / 2, 1)
         @window.addstr('[Video file]'.center(max_width))
+      end
+    end
+
+    def render_audio(item)
+      if controller.preview_client&.connected?
+        controller.instance_variable_set(:@pending_preview_item, item)
+        controller.instance_variable_set(:@pending_sub_window, @window)
+        @window.setpos(@window.maxy / 2, 1)
+        @window.addstr('[Loading...]'.center(max_width))
+        controller.preview_client.request(
+          item: item,
+          width: max_width,
+          height: max_height
+        )
+      else
+        @window.setpos(@window.maxy / 2, 1)
+        @window.addstr('[Audio file]'.center(max_width))
       end
     end
 

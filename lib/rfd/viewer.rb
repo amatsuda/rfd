@@ -130,6 +130,8 @@ module Rfd
         render_code_result(w, result.lines, max_width)
       when :video
         render_video_result(w, result, max_width)
+      when :audio
+        render_audio_result(w, result, max_width)
       when :pdf, :heic
         render_pdf_result(w, result, max_width)
       when :binary
@@ -199,6 +201,17 @@ module Rfd
     def render_video_metadata_only(w, metadata_lines, max_width)
       w.setpos(1, 1)
       w.addstr('[Video file]'.center(max_width))
+      metadata_lines.each_with_index do |line, i|
+        w.setpos(3 + i, 1)
+        w.addstr(line[0, max_width].ljust(max_width))
+      end
+    end
+
+    def render_audio_result(w, result, max_width)
+      metadata = result.metadata || {}
+      metadata_lines = format_video_metadata_from_hash(metadata, max_width)
+      w.setpos(1, 1)
+      w.addstr('[Audio file]'.center(max_width))
       metadata_lines.each_with_index do |line, i|
         w.setpos(3 + i, 1)
         w.addstr(line[0, max_width].ljust(max_width))

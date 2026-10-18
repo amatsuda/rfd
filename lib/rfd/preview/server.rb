@@ -135,6 +135,8 @@ module Rfd
           generate_markdown_preview(request)
         when :video
           generate_video_preview(request)
+        when :audio
+          generate_audio_preview(request)
         when :pdf
           generate_pdf_preview(request)
         when :heic
@@ -301,6 +303,17 @@ module Rfd
           Process.wait(pid) rescue nil
           nil
         end
+      end
+
+      def generate_audio_preview(request)
+        return Result.error(request_id: request.id, error: 'File not found') unless File.exist?(request.file_path)
+
+        metadata = extract_video_metadata(request.file_path)
+        Result.success(
+          request_id: request.id,
+          file_type: :audio,
+          metadata: metadata
+        )
       end
 
       def generate_pdf_preview(request)
